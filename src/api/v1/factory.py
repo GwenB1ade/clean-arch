@@ -1,6 +1,4 @@
-import logging
-
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from contextlib import asynccontextmanager
 
 from fastapi import status
@@ -13,7 +11,7 @@ from src.config import settings
 from . import exceptions
 from .routers.users import router as user_router
 
-logger = logging.getLogger("uvicorn.info")
+from .logger import logger
 
 
 def create_app() -> FastAPI:
@@ -48,6 +46,8 @@ def create_app() -> FastAPI:
     app.add_exception_handler(
         status.HTTP_500_INTERNAL_SERVER_ERROR, exceptions.exception_500
     )
+
+    app.add_exception_handler(HTTPException, exceptions.http_exception_handler)
 
     # Routing
     app.include_router(user_router)
